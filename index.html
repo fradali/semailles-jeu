@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Semailles — prototype jouable</title>
+    <style>
+      /* Direction artistique "jardin vivant" — voir
+         reports/game-designer/2026-11-16-direction-artistique-ui-mobile.md (palette, hiérarchie)
+         et reports/designer/2026-11-16-maquette-ui-mobile/*.svg (références visuelles CEO). */
+      :root {
+        --board-bg: #f3e9d2;
+        --text: #3e2f23;
+        --text-muted: #6b5544;
+        --accent: #d97a3d;
+        --error: #b8432f;
+        --empty-stroke: #c2af86;
+        --target-empty-stroke: #d4a017;
+        --valid-ring: #2e7d32;
+        --valid-inner: #f2c14e;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: Georgia, "Trebuchet MS", serif;
+        background: var(--board-bg);
+        color: var(--text);
+        height: 100dvh;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      #app {
+        width: 100%;
+        max-width: 480px;
+        height: 100dvh;
+        min-height: 100vh;
+      }
+
+      .screen {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        background: var(--board-bg);
+      }
+
+      /* Écran de jeu : hauteur FIGÉE sur la vraie fenêtre visible (`100dvh`, pas seulement
+         `min-height`), sinon le flex (header + plateau + footer) peut dépasser le viewport réel
+         d'un mobile sans que `.board-wrap` (flex:1, min-height:0) ne soit forcé de rétrécir —
+         le footer (3 boutons + libellés) se retrouvait alors partiellement hors écran (bug CEO,
+         capture 390x844 : "Niveaux" invisible, libellés "Annuler"/"Recommencer" coupés). Les
+         écrans de fin gardent `min-height` + `overflow-y:auto` (contenu pouvant dépasser, scroll
+         volontaire), seul l'écran de jeu doit tenir exactement dans l'écran. */
+      .screen--game {
+        height: 100dvh;
+        max-height: 100dvh;
+        background-image: url("/semailles-jeu/bg/clairiere.png");
+        background-size: cover;
+        background-position: center center;
+        background-repeat: no-repeat;
+        position: relative;
+      }
+
+      /* ============== ECRAN DE JEU ============== */
+
+      /* Rochers décoratifs posés sur l'herbe (maquettes CEO) : purement visuels, jamais
+         cliquables, jamais au-dessus du plateau ou du HUD (z-index bas, pointer-events none). */
+      .decor-rock {
+        position: absolute;
+        pointer-events: none;
+        z-index: 0;
+        filter: drop-shadow(0 4px 6px rgba(21, 48, 13, 0.35));
+      }
+
+      .hud-top {
+        padding: 6px 14px 4px;
+        text-align: center;
+        flex-shrink: 0;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Bandeau d'identité : logo "Semailles" (SVG inline, voir main.ts LOGO_SVG) + pastille
+         "Niveau N" — jamais de code technique (id de niveau brut type "c1-l01") affiché ici ni
+         ailleurs à l'écran. Remplace l'ancien <h1 class="hud-title"> texte brut. */
+      .hud-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 8px;
+        padding: 5px 16px 5px 12px;
+        background: rgba(255, 255, 255, 0.92);
+        border-radius: 18px;
+        box-shadow: 0 2px 5px rgba(62, 47, 35, 0.14);
+      }
+
+      .hud-logo {
+        display: block;
+        flex-shrink: 0;
+      }
+
+      .hud-level {
+        font-size: 0.82rem;
+        font-weight: bold;
+        color: var(--text);
+        padding: 3px 10px;
+        background: #eaf2e1;
+        border: 1.5px solid #9ec97e;
+        border-radius: 12px;
+        white-space: nowrap;
+      }
+
+      .hud-row {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .hud-pill {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 6px 14px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        color: var(--text);
+      }
+
+      .hud-pill--targets {
+        border: 2.5px solid var(--target-empty-stroke);
+      }
+
+      .hud-pill--turn {
+        border: 2px solid var(--accent);
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1px;
+        line-height: 1.2;
+      }
+
+      .hud-pill__line1 {
+        font-size: 0.8rem;
+        font-weight: bold;
+      }
+
+      .hud-pill__line2 {
+        font-size: 0.68rem;
+        font-weight: normal;
+        color: var(--text-muted);
+      }
+
+      .hud-intent {
+        display: inline-block;
+        margin: 6px 0 0;
+        padding: 3px 10px;
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        max-height: 2.4em;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        background: rgba(255, 255, 255, 0.82);
+        border-radius: 12px;
+      }
+
+      .hud-message {
+        margin: 4px 0 0;
+        font-size: 0.78rem;
+        font-weight: bold;
+        color: var(--error);
+        min-height: 1.1em;
+      }
+      .hud-message:not(:empty) {
+        display: inline-block;
+        padding: 2px 10px;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 10px;
+      }
+
+      /* ============== PLATEAU ============== */
+
+      .board-wrap {
+        flex: 1;
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 0;
+        padding: 4px;
+        overflow: hidden;
+      }
+
+      .board {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .board svg {
+        /* `width`/`height` à 100% (pas seulement `max-*`) : le SVG a des attributs natifs
+           `width`/`height` égaux à son viewBox (unités abstraites, ex. ~318x288) — avec
+           seulement `max-width/max-height`, il ne grandissait jamais au-delà de cette taille
+           native pour remplir le conteneur disponible (bug CEO : plateau minuscule, grand vide
+           au-dessus/en dessous). `preserveAspectRatio` par défaut (xMidYMid meet) garde les
+           proportions : le plateau grandit jusqu'à toucher soit la largeur, soit la hauteur
+           disponible, sans déborder ni déformer les hexagones.
+           `max-width`/`max-height` restent en garde-fou si jamais `.board` dépassait 100%. */
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        touch-action: manipulation;
+      }
+
+      .hex-cell--playable {
+        cursor: pointer;
+      }
+      .hex-cell--blocked {
+        cursor: not-allowed;
+      }
+
+      /* Graine posée : état stable, aucune animation par défaut (sinon `app.innerHTML` qui
+         réécrit tout le plateau à chaque `render()` la rejouerait sur TOUTES les cases à chaque
+         clic, pas seulement la nouvelle — voir le piège documenté en tête de main.ts). */
+      .hex-seed {
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      /* Pose d'une graine qui "pousse" / germination qui se propage : scopée à la SEULE case
+         nouvellement plantée/propagée ce tour-ci (classe `.hex-seed--pop`, posée uniquement par
+         `renderHexCell` quand `justPlantedDelayMs` est fourni). Scale 0.6->1 + fade doux, origine
+         en bas de la case (`transform-origin` décalé) : la pousse "sort du sol" plutôt que de
+         grandir depuis son centre géométrique. Courte (300ms) et non bloquante (CSS pur,
+         transform/opacity uniquement, pas de reflow). `animation-delay` inline (voir
+         renderHexCell) étale la propagation case par case. */
+      .hex-seed--pop {
+        transform-origin: center bottom;
+        animation: seed-pop 300ms ease-out backwards;
+      }
+      @keyframes seed-pop {
+        0% {
+          transform: scale(0.6);
+          opacity: 0;
+        }
+        70% {
+          transform: scale(1.06);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      /* Pulsation ponctuelle à la validation d'une cible (une fois, ~400ms) — jamais de
+         clignotement permanent : l'état stable final reste un contour statique net. */
+      .hex-ring--pulse {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: ring-pulse 400ms ease-out;
+      }
+      @keyframes ring-pulse {
+        0% {
+          opacity: 0.4;
+          transform: scale(0.85);
+        }
+        60% {
+          opacity: 1;
+          transform: scale(1.06);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      /* Overlay d'erreur contextuel, positionné près du clic (point 6 de la hiérarchie DA). */
+      .board-error {
+        position: absolute;
+        transform: translate(-50%, -150%);
+        background: var(--error);
+        color: #ffffff;
+        border-radius: 9px;
+        padding: 6px 12px;
+        font-size: 0.72rem;
+        font-weight: bold;
+        text-align: center;
+        max-width: 220px;
+        pointer-events: none;
+        animation: error-pop 200ms ease-out;
+      }
+      .board-error__arrow {
+        position: absolute;
+        bottom: -7px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 0;
+        border-left: 7px solid transparent;
+        border-right: 7px solid transparent;
+        border-top: 7px solid var(--error);
+      }
+      @keyframes error-pop {
+        from {
+          opacity: 0;
+          transform: translate(-50%, -130%);
+        }
+        to {
+          opacity: 0.97;
+          transform: translate(-50%, -150%);
+        }
+      }
+
+      /* ============== ZONE POUCE (bas d'écran) ============== */
+
+      /* Plus de bande crème opaque : un dégradé transparent -> léger voile crème, juste assez
+         pour garder les libellés/contrôles lisibles sur l'herbe qui transparaît derrière les
+         cartes (maquettes CEO 16/11 : les cartes d'espèces semblent posées à même l'herbe). */
+      .hud-bottom {
+        flex-shrink: 0;
+        position: relative;
+        z-index: 1;
+        background: linear-gradient(180deg, rgba(237, 224, 190, 0) 0%, rgba(237, 224, 190, 0.55) 22%, rgba(237, 224, 190, 0.86) 100%);
+        padding-top: 6px;
+        padding-bottom: env(safe-area-inset-bottom, 0);
+      }
+
+      .species-picker {
+        display: flex;
+        gap: 6px;
+        justify-content: center;
+        padding: 8px 6px;
+        flex-wrap: wrap;
+      }
+
+      /* Carte "posée en relief sur l'herbe" : fond crème clair (pas blanc pur, plus chaud),
+         ombre portée teintée marquée (profondeur), coin arrondi généreux. Tuile agrandie
+         (maquette CEO : la plante remplit presque toute la carte) pour loger l'icône 50x50
+         (`.species-btn__icon`, voir main.ts) sans la rogner ni déborder, label toujours visible
+         en dessous. */
+      .species-btn {
+        font: inherit;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        min-width: 68px;
+        min-height: 78px;
+        padding: 5px 6px 6px;
+        border: 2px solid #d9c9a3;
+        border-radius: 16px;
+        background: #fbf6e9;
+        color: var(--text);
+        cursor: pointer;
+        box-shadow: 0 3px 0 rgba(62, 47, 35, 0.22), 0 5px 10px rgba(21, 48, 13, 0.3);
+        transform: translateY(0);
+      }
+
+      /* Sélection nettement mise en valeur (maquettes CEO) : surélevée, agrandie, halo doré/vert
+         net, fond plus clair que les cartes inactives — repérable en un coup d'œil. */
+      .species-btn--active {
+        border-color: #d4a017;
+        border-width: 3px;
+        background: #fffdf3;
+        min-width: 76px;
+        min-height: 88px;
+        transform: translateY(-4px);
+        box-shadow:
+          0 0 0 4px rgba(212, 160, 23, 0.28),
+          0 6px 0 rgba(78, 130, 52, 0.35),
+          0 10px 16px rgba(21, 48, 13, 0.4);
+      }
+
+      .species-btn__label {
+        font-size: 0.66rem;
+        font-weight: bold;
+      }
+
+      .species-btn__icon {
+        display: block;
+        object-fit: contain;
+      }
+
+      .controls-secondary {
+        display: flex;
+        justify-content: center;
+        gap: 18px;
+        /* padding-bottom 28px : le libellé de chaque .ctrl-btn est positionné en `absolute` sous
+           le bouton (bottom:-16px, hauteur ~11px) pour ne pas casser le cercle du bouton — il lui
+           faut donc de la place réservée sous le bouton, sinon il est rogné par le bord de
+           l'écran (bug CEO : "Annuler"/"Recommencer" coupés, 3e libellé invisible). Fond crème
+           plus couvrant ici (zone des libellés secondaires) pour rester lisible sur l'herbe. */
+        padding: 6px 10px 28px;
+        background: rgba(237, 224, 190, 0.82);
+        border-top: 1.5px solid #d9c9a3;
+      }
+
+      .ctrl-btn {
+        font: inherit;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        min-width: 56px;
+        min-height: 56px;
+        padding: 4px;
+        border: 2px solid #8d7b68;
+        border-radius: 50%;
+        background: #ffffff;
+        color: var(--text-muted);
+        cursor: pointer;
+        position: relative;
+      }
+
+      .ctrl-btn span {
+        font-size: 0.6rem;
+        position: absolute;
+        bottom: -16px;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        color: var(--text-muted);
+      }
+
+      .ctrl-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      /* Pas de `overflow: hidden` ici : le <select> invisible (opacity:0, inset:0) n'a besoin
+         d'aucun clip visuel (il n'affiche rien), et `overflow:hidden` rognait aussi le libellé
+         `.ctrl-btn span` de CE bouton (même boîte, span positionné hors du cercle à bottom:-16px)
+         — bug CEO : le 3e libellé ("Niveaux") invisible dans le footer 390x844. */
+      .ctrl-btn--select select {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+
+      /* ============== MODE ÉVEIL (?eveil, docs/fun/02-concept-eveil.md) ============== */
+
+      .eveil-title {
+        font-family: Georgia, "Trebuchet MS", serif;
+        font-weight: bold;
+        font-size: 1.25rem;
+        color: #4e8234;
+      }
+      .eveil-title em {
+        font-style: italic;
+        color: #d97a3d;
+      }
+      .eveil-svg {
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        touch-action: manipulation;
+      }
+      .eveil-cell[role="button"] {
+        cursor: pointer;
+      }
+
+      /* Graine endormie : grisée, légèrement transparente, respire très lentement. */
+      .eveil-plant {
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .eveil-plant--dormant {
+        filter: saturate(0.35) brightness(0.95);
+        opacity: 0.85;
+      }
+      /* Éclosion : rebond franc (scale 0 -> 1.25 -> 1). */
+      .eveil-plant--pop {
+        animation: eveil-pop 420ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+      }
+      @keyframes eveil-pop {
+        0% {
+          transform: scale(0.3);
+          opacity: 0.2;
+        }
+        60% {
+          transform: scale(1.18);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      /* Cercle de lumière qui s'élargit autour de chaque fleur qui s'éveille. */
+      .eveil-burst {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: eveil-burst 520ms ease-out both;
+        pointer-events: none;
+      }
+      @keyframes eveil-burst {
+        from {
+          transform: scale(0.6);
+          opacity: 0.95;
+        }
+        to {
+          transform: scale(2.1);
+          opacity: 0;
+        }
+      }
+
+      /* Compteur de chaîne, au-dessus du plateau : il « saute » à chaque vague. */
+      .eveil-combo {
+        position: absolute;
+        top: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 4px 16px;
+        border-radius: 18px;
+        background: #ffffff;
+        border: 2.5px solid #d4a017;
+        color: #d97a3d;
+        font-weight: bold;
+        font-size: 1.15rem;
+        white-space: nowrap;
+        pointer-events: none;
+        box-shadow: 0 4px 12px rgba(62, 47, 35, 0.25);
+        animation: eveil-combo 220ms cubic-bezier(0.2, 1.8, 0.4, 1);
+      }
+      @keyframes eveil-combo {
+        from {
+          transform: translateX(-50%) scale(0.7);
+        }
+        to {
+          transform: translateX(-50%) scale(1);
+        }
+      }
+
+      .eveil-drops {
+        gap: 3px;
+      }
+      .eveil-drop:not(.eveil-drop--full) {
+        opacity: 0.5;
+      }
+
+      .eveil-prompt {
+        margin: 0;
+        padding: 6px 8px 2px;
+        text-align: center;
+        font-weight: bold;
+        font-size: 0.95rem;
+        color: var(--text);
+        animation: eveil-breathe 1.6s ease-in-out infinite alternate;
+      }
+      .eveil-prompt--quiet {
+        font-weight: normal;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        animation: none;
+      }
+      @keyframes eveil-breathe {
+        from {
+          opacity: 0.6;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      .eveil-tease {
+        margin: 0;
+        padding: 4px 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.85);
+        font-size: 0.85rem;
+        color: var(--text);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .eveil-plant--pop,
+        .eveil-burst,
+        .eveil-combo,
+        .eveil-prompt {
+          animation: none;
+        }
+      }
+
+      /* Feedback tactile (états actifs/focus) + relief léger, cohérents avec la DA
+         "jardin vivant" : ombre toujours teintée brune, jamais grise neutre. */
+      .species-btn,
+      .ctrl-btn,
+      .end-btn {
+        transition: transform 100ms ease-out, box-shadow 100ms ease-out, background-color 100ms ease-out;
+      }
+      .species-btn:active,
+      .ctrl-btn:active,
+      .end-btn:active {
+        transform: scale(0.94);
+      }
+      .ctrl-btn:focus-visible,
+      .species-btn:focus-visible,
+      .end-btn:focus-visible {
+        outline: 3px solid #D97A3D;
+        outline-offset: 2px;
+      }
+      .ctrl-btn:disabled {
+        opacity: 0.35;
+        box-shadow: none;
+      }
+      .hud-pill,
+      .ctrl-btn,
+      .end-summary,
+      .end-reason {
+        box-shadow: 0 2px 5px rgba(62, 47, 35, 0.14), 0 1px 1px rgba(62, 47, 35, 0.08);
+      }
+      .end-btn--primary {
+        box-shadow: 0 4px 10px rgba(217, 122, 61, 0.35);
+      }
+      .end-btn--primary.end-btn--victory {
+        box-shadow: 0 4px 10px rgba(46, 125, 50, 0.35);
+      }
+      .end-btn--primary.end-btn--defeat {
+        box-shadow: 0 4px 10px rgba(184, 67, 47, 0.35);
+      }
+
+      /* ============== ECRANS DE FIN (victoire / défaite) ============== */
+
+      .screen--end {
+        align-items: center;
+        text-align: center;
+        padding: 24px 20px 32px;
+        gap: 10px;
+        justify-content: flex-start;
+        overflow-y: auto;
+        position: relative;
+      }
+
+      /* Écran de victoire : même fond jardin que l'écran de jeu (maquette CEO "Bravo !",
+         uploads/2026-11-16/231803-* et 231804-*), pas le fond crème générique. `position:relative`
+         + `isolation:isolate` pour que le halo (::before) et le contenu (z-index 1) restent
+         empilés correctement sans fuir sur le reste de la page. */
+      .screen--victory {
+        background-image: url("/semailles-jeu/bg/clairiere.png");
+        background-size: cover;
+        background-position: center center;
+        background-repeat: no-repeat;
+        isolation: isolate;
+      }
+
+      /* Halo chaud radial derrière les étoiles (maquette : lumière dorée qui rayonne depuis le
+         haut de l'écran). Dégradé translucide doré/jaune -> transparent, centré horizontalement,
+         ancré vers le haut (là où sont les étoiles) ; assez grand pour baigner aussi le titre.
+         `pointer-events:none` + `z-index:0` : purement décoratif, jamais au-dessus des boutons. */
+      .screen--victory::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse 70% 42% at 50% 14%,
+          rgba(255, 244, 194, 0.95) 0%,
+          rgba(242, 193, 78, 0.55) 35%,
+          rgba(242, 193, 78, 0.18) 60%,
+          rgba(242, 193, 78, 0) 78%
+        );
+      }
+
+      /* Tout le contenu de l'écran de victoire passe au-dessus du halo. */
+      .screen--victory > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Étoiles EN HAUT de l'écran victoire (maquette CEO), au-dessus du titre — remplace
+         l'ancien emplacement sous le plateau. Marge haute généreuse : 1er élément visible de
+         l'écran, doit respirer. */
+      .end-stars {
+        display: flex;
+        gap: 6px;
+        justify-content: center;
+        margin: 4px 0;
+      }
+      .end-stars--top {
+        margin: 10px 0 0;
+      }
+      .end-star {
+        animation: star-in 260ms ease-out both;
+        opacity: 0;
+        transform: scale(0.4);
+        /* Lueur douce autour de chaque étoile, cohérente avec le halo du fond (maquette : les
+           étoiles "brillent"). filter plutôt que box-shadow : suit la silhouette de l'étoile. */
+        filter: drop-shadow(0 0 6px rgba(242, 193, 78, 0.85));
+      }
+      @keyframes star-in {
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .end-title {
+        margin: 10px 0 2px;
+        font-size: 1.6rem;
+      }
+      .end-title--victory {
+        color: var(--valid-ring);
+      }
+      .end-title--defeat {
+        color: var(--error);
+        font-size: 2rem;
+      }
+
+      /* Carte claire derrière "Bravo !" + sous-titre : garantit le contraste du texte sur le
+         fond jardin (photo + halo), au lieu du fond crème plein écran d'avant. Coins arrondis,
+         ombre légère cohérente avec le reste de la DA (ombre teintée, jamais grise). */
+      .end-banner {
+        background: rgba(255, 253, 243, 0.92);
+        border-radius: 20px;
+        padding: 10px 24px 14px;
+        margin: 4px 0 2px;
+        box-shadow: 0 3px 10px rgba(62, 47, 35, 0.18);
+      }
+      .end-banner .end-title,
+      .end-banner .end-subtitle {
+        margin: 0;
+      }
+      .end-banner .end-subtitle {
+        margin-top: 2px;
+      }
+
+      .end-subtitle {
+        margin: 0 0 8px;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+      .end-subtitle--defeat {
+        font-size: 1rem;
+        font-weight: bold;
+        color: var(--text);
+      }
+
+      .end-reason {
+        background: #eadfc2;
+        border: 1.5px solid var(--empty-stroke);
+        border-radius: 10px;
+        padding: 10px 16px;
+        margin: 4px 0 8px;
+        font-size: 0.78rem;
+      }
+      .end-reason p {
+        margin: 2px 0;
+      }
+
+      .end-board {
+        display: flex;
+        justify-content: center;
+        margin: 4px 0;
+        position: relative;
+      }
+      .end-board svg {
+        max-width: 100%;
+        height: auto;
+      }
+
+      /* Croix rouge ronde posée au centre de la miniature défaite (maquette "Oh non…") :
+         <svg> inline positionné en absolute par-dessus `.mini-board`, jamais cliquable. Taille
+         relative au conteneur (pas de px fixe) pour rester cohérente quel que soit le niveau. */
+      .end-board__cross {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 30%;
+        height: 30%;
+        pointer-events: none;
+        filter: drop-shadow(0 2px 4px rgba(62, 47, 35, 0.35));
+      }
+
+      .mini-board--autumn {
+        filter: saturate(0.55) sepia(0.25);
+      }
+
+      /* I4 (audit PR #16) : la désaturation globale de l'écran de défaite atténuait à tort le
+         doré des cases cibles (code visuel à préserver, spec section 7). Contre-filtre ciblé
+         sur ces cases uniquement. */
+      .mini-board--autumn .hex-cell--target {
+        filter: saturate(2.2) sepia(0);
+      }
+
+      /* Résumé "Terminé en N tours" + petit chrono inline (maquette CEO), pastille blanche. */
+      .end-summary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #ffffff;
+        border: 2px solid var(--accent);
+        border-radius: 23px;
+        padding: 9px 22px;
+        font-weight: bold;
+        font-size: 0.95rem;
+        margin: 6px 0;
+      }
+      .end-summary__icon {
+        flex-shrink: 0;
+      }
+
+      .end-defeat-detail {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin: 0 0 8px;
+      }
+
+      /* Conseil "Essayez une autre stratégie…" avec petite ampoule (maquette "Oh non…"),
+         remplace l'ancien détail technique "N cibles encore vides". Carte claire pour rester
+         lisible sur le fond jardin brumeux. */
+      .end-tip {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 253, 243, 0.92);
+        border-radius: 12px;
+        padding: 10px 16px;
+        margin: 2px 0 8px;
+        font-size: 0.8rem;
+        color: var(--text);
+        text-align: left;
+        max-width: 300px;
+        box-shadow: 0 2px 6px rgba(62, 47, 35, 0.14);
+      }
+      .end-tip__icon {
+        flex-shrink: 0;
+      }
+      .end-tip p {
+        margin: 0;
+      }
+
+      .end-btn {
+        font: inherit;
+        font-weight: bold;
+        font-size: 1rem;
+        border-radius: 29px;
+        padding: 14px 32px;
+        width: min(290px, 100%);
+        margin-top: 6px;
+        cursor: pointer;
+      }
+
+      .end-btn--primary {
+        background: var(--accent);
+        color: #ffffff;
+        border: none;
+      }
+      /* Bouton primaire VERT sur l'écran de victoire (maquette CEO "Niveau suivant →") — la
+         défaite garde le rouge `--error` (`.end-btn--primary.end-btn--defeat`, inchangé). */
+      .end-btn--primary.end-btn--victory {
+        background: var(--valid-ring);
+      }
+      .end-btn--primary.end-btn--defeat {
+        background: var(--error);
+      }
+
+      .end-btn--secondary {
+        background: none;
+        border: 2px solid #8d7b68;
+        color: var(--text-muted);
+      }
+      /* Bouton secondaire bien visible sur le fond jardin (défaite ET victoire) : fond crème
+         plein (opaque) au lieu de transparent, sinon le contour se fond dans la photo d'herbe
+         (bug CEO : "Rejouer" illisible sur l'écran "Bravo !"). Même traitement sur les deux
+         écrans de fin pour rester cohérent (la défaite l'avait déjà). */
+      .screen--defeat .end-btn--secondary,
+      .screen--victory .end-btn--secondary {
+        background: #fbf6e9;
+      }
+
+      /* Écran de défaite : fond jardin apaisé/brumeux (maquette "Oh non…" : ciel voilé, moins
+         lumineux que la victoire). Même image que le jeu/la victoire pour rester cohérent,
+         voile bleu-gris translucide par-dessus pour assourdir l'ambiance sans repartir sur une
+         nouvelle image. */
+      .screen--defeat {
+        background-image: linear-gradient(180deg, rgba(90, 100, 110, 0.55), rgba(90, 100, 110, 0.4)), url("/semailles-jeu/bg/clairiere.png");
+        background-size: cover;
+        background-position: center center;
+        background-repeat: no-repeat;
+      }
+
+      /* ============== PETITS ECRANS (ex. 360x740) ============== */
+      @media (max-height: 760px) {
+        .hud-brand {
+          padding: 4px 12px 4px 10px;
+          margin-bottom: 4px;
+        }
+        .hud-logo {
+          width: 118px;
+          height: 22px;
+        }
+        .hud-level {
+          font-size: 0.74rem;
+        }
+        .hud-intent {
+          display: none;
+        }
+        .species-btn {
+          min-width: 58px;
+          min-height: 68px;
+        }
+        .species-btn--active {
+          min-width: 64px;
+          min-height: 76px;
+        }
+        .species-btn__icon {
+          width: 40px !important;
+          height: 40px !important;
+        }
+        .ctrl-btn {
+          min-width: 48px;
+          min-height: 48px;
+        }
+        .end-title {
+          font-size: 1.3rem;
+          margin-top: 4px;
+        }
+        .end-title--defeat {
+          font-size: 1.7rem;
+        }
+        .end-star {
+          width: 42px;
+          height: 42px;
+        }
+      }
+    </style>
+    <script type="module" crossorigin src="/semailles-jeu/assets/index-BPq-GaWK.js"></script>
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>
