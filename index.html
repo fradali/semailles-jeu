@@ -565,19 +565,6 @@
         opacity: 0.5;
       }
 
-      .eveil-prompt {
-        margin: 0;
-        padding: 6px 8px 4px;
-        text-align: center;
-        font-size: 0.85rem;
-        color: var(--text-muted);
-      }
-      .eveil-prompt strong {
-        display: inline-block;
-        font-size: 0.95rem;
-        color: var(--text);
-        animation: eveil-breathe 1.6s ease-in-out infinite alternate;
-      }
       @keyframes eveil-breathe {
         from {
           opacity: 0.6;
@@ -980,15 +967,6 @@
           transform: translateY(-26px);
           opacity: 0;
         }
-      }
-      .eveil-toast {
-        display: inline-block;
-        padding: 3px 12px;
-        border-radius: 12px;
-        background: #dcefFB;
-        border: 2px solid #4fa3d9;
-        color: #1f5f8b;
-        font-weight: bold;
       }
 
       /* ============== BOUTONS « BONBON » (gbtn) ==============
@@ -1661,8 +1639,184 @@
         margin-top: 6px;
       }
 
+      /* ============== PERLE EN JEU (réactions) ============== */
+      .perle-talk {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 14px 2px;
+        min-height: 62px;
+      }
+      .perle-talk__perle {
+        flex-shrink: 0;
+        display: block;
+        transform-origin: 50% 100%;
+        filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.2));
+        animation: perle-idle 1.4s ease-in-out infinite;
+      }
+      .perle-talk__perle.perle-jump {
+        animation: perle-jump 520ms cubic-bezier(0.3, 0, 0.4, 1) both;
+      }
+      @keyframes perle-jump {
+        0% {
+          transform: translateY(0) scale(1.1, 0.88);
+        }
+        35% {
+          transform: translateY(-22px) scale(0.92, 1.1) rotate(-6deg);
+        }
+        60% {
+          transform: translateY(-26px) scale(1, 1) rotate(6deg);
+        }
+        85% {
+          transform: translateY(0) scale(1.12, 0.86);
+        }
+        100% {
+          transform: translateY(0) scale(1, 1);
+        }
+      }
+      .perle-talk__bubble {
+        position: relative;
+        flex: 1;
+        padding: 8px 12px;
+        border-radius: 16px;
+        background: #ffffff;
+        border: 2.5px solid #2f79ad;
+        color: #1f3a52;
+        font-weight: bold;
+        font-size: 0.88rem;
+        line-height: 1.25;
+        box-shadow: 0 3px 0 rgba(47, 121, 173, 0.35);
+      }
+      .perle-talk__bubble::before {
+        content: "";
+        position: absolute;
+        left: -11px;
+        top: 50%;
+        margin-top: -8px;
+        border-top: 8px solid transparent;
+        border-bottom: 8px solid transparent;
+        border-right: 11px solid #2f79ad;
+      }
+      .perle-talk__bubble--wow {
+        border-color: #e0742a;
+        color: #8a3f0c;
+        font-size: 1rem;
+        box-shadow: 0 3px 0 rgba(224, 116, 42, 0.35);
+      }
+      .perle-talk__bubble--wow::before {
+        border-right-color: #e0742a;
+      }
+      .perle-talk__bubble--happy {
+        border-color: #3d8227;
+        color: #24521a;
+        box-shadow: 0 3px 0 rgba(61, 130, 39, 0.35);
+      }
+      .perle-talk__bubble--happy::before {
+        border-right-color: #3d8227;
+      }
+      .perle-talk__bubble--sad {
+        border-color: #8d7b68;
+        color: #4a3826;
+        box-shadow: 0 3px 0 rgba(141, 123, 104, 0.35);
+      }
+      .perle-talk__bubble--sad::before {
+        border-right-color: #8d7b68;
+      }
+
+      /* Écran de résultat : grande Perle qui réagit selon les étoiles. */
+      .end-perle {
+        width: min(340px, 92%);
+        position: relative;
+        z-index: 2;
+      }
+      /* Place pour le saut de joie (sinon Perle mordait sur le texte du bandeau). */
+      .end-perle--joy {
+        margin-top: 44px;
+      }
+      .perle-talk--end {
+        padding: 0;
+        min-height: 0;
+      }
+      .end-perle--joy .perle-talk__perle {
+        animation: perle-joy 900ms cubic-bezier(0.3, 0, 0.4, 1) infinite;
+      }
+      @keyframes perle-joy {
+        0%,
+        100% {
+          transform: translateY(0) scale(1.1, 0.88);
+        }
+        30% {
+          transform: translateY(-34px) scale(0.92, 1.1) rotate(-8deg);
+        }
+        55% {
+          transform: translateY(-38px) rotate(8deg);
+        }
+        80% {
+          transform: translateY(0) scale(1.08, 0.9);
+        }
+      }
+      .end-perle--happy .perle-talk__perle {
+        animation: perle-idle 0.9s ease-in-out infinite;
+      }
+      .end-perle--sad .perle-talk__perle {
+        animation: perle-sway 2.4s ease-in-out infinite;
+      }
+      @keyframes perle-sway {
+        0%,
+        100% {
+          transform: rotate(-5deg);
+        }
+        50% {
+          transform: rotate(5deg);
+        }
+      }
+
+      /* Pluie de pétales et d'étoiles (3 étoiles). */
+      .confetti {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 1;
+      }
+      .confetti__bit {
+        position: absolute;
+        top: -24px;
+        width: 10px;
+        height: 14px;
+        border-radius: 60% 0 60% 0;
+        opacity: 0;
+        animation-name: confetti-fall;
+        animation-timing-function: linear;
+        animation-iteration-count: 2;
+        animation-fill-mode: both;
+      }
+      .confetti__bit--star {
+        width: auto;
+        height: auto;
+        background: none;
+        font-size: 20px;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      }
+      @keyframes confetti-fall {
+        0% {
+          transform: translate(0, 0) rotate(0);
+          opacity: 1;
+        }
+        50% {
+          transform: translate(24px, 50vh) rotate(260deg);
+        }
+        100% {
+          transform: translate(-12px, 105vh) rotate(540deg);
+          opacity: 0.9;
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         .map-river-shine,
+        .perle-talk__perle,
+        .end-perle .perle-talk__perle,
+        .confetti__bit,
         .map-node--next::before,
         .map-node__new,
         .map-perle__body,
@@ -1680,7 +1834,6 @@
         .eveil-source-plus,
         .eveil-burst,
         .eveil-combo,
-        .eveil-prompt strong,
         .eveil-over,
         .eveil-modal,
         .eveil-modal__card,
@@ -2038,7 +2191,7 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="/semailles-jeu/assets/index--Zj_3xQ9.js"></script>
+    <script type="module" crossorigin src="/semailles-jeu/assets/index-BtDCJgNY.js"></script>
   </head>
   <body>
     <div id="app"></div>
