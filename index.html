@@ -1042,8 +1042,134 @@
         font-weight: bold;
       }
 
+      /* ============== ACCUEIL (menu principal, mode Éveil) ============== */
+      .screen--home {
+        position: relative;
+        align-items: center;
+        justify-content: center;
+        overflow-y: auto;
+      }
+      .eveil-home {
+        width: 100%;
+        max-width: 360px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 24px 22px calc(24px + env(safe-area-inset-bottom, 0px));
+      }
+      .eveil-home__title {
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-family: Georgia, "Trebuchet MS", serif;
+        font-size: 2.8rem;
+        line-height: 1;
+        color: #2e7d32;
+        text-shadow: 0 2px 0 #fffdf3, 0 4px 12px rgba(21, 48, 13, 0.35);
+      }
+      .eveil-home__title em {
+        font-size: 1.6rem;
+        color: #d97a3d;
+      }
+      .eveil-home__tagline {
+        margin: 0;
+        padding: 4px 12px;
+        border-radius: 12px;
+        background: rgba(255, 253, 243, 0.85);
+        font-size: 0.9rem;
+        color: var(--text);
+        text-align: center;
+      }
+      .eveil-home__bouquet {
+        width: 190px;
+        height: 170px;
+        animation: eveil-float 3.2s ease-in-out infinite alternate;
+        filter: drop-shadow(0 8px 14px rgba(21, 48, 13, 0.35));
+      }
+      @keyframes eveil-float {
+        from {
+          transform: translateY(0);
+        }
+        to {
+          transform: translateY(-8px);
+        }
+      }
+      .eveil-home__stars {
+        margin: 0;
+        padding: 4px 14px;
+        border-radius: 14px;
+        background: #ffffff;
+        border: 2px solid #d4a017;
+        font-weight: bold;
+        color: var(--text);
+      }
+      .eveil-home__stars .on {
+        color: #e6a817;
+      }
+      .eveil-home__menu {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        margin-top: 6px;
+      }
+      .eveil-home__menu .end-btn {
+        width: 100%;
+        margin: 0;
+      }
+      /* Boutons secondaires bien pleins (par défaut transparents : ils paraissaient désactivés). */
+      .screen--home .end-btn--secondary,
+      .eveil-modal .end-btn--secondary {
+        background: #fbf6e9;
+        color: var(--text);
+        border-color: #8d7b68;
+      }
+      .eveil-home__daily {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .eveil-home__link {
+        font: inherit;
+        align-self: center;
+        padding: 8px 14px;
+        border: none;
+        border-radius: 12px;
+        background: rgba(255, 253, 243, 0.85);
+        color: #2f79ad;
+        font-weight: bold;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+      .eveil-home__link--end {
+        margin-top: 4px;
+      }
+      .eveil-home__mute {
+        position: absolute;
+        top: calc(12px + env(safe-area-inset-top, 0px));
+        right: 12px;
+        z-index: 2;
+      }
+      /* Bouton maison en haut à gauche de l'écran de jeu. */
+      .screen--eveil .hud-top {
+        position: relative;
+      }
+      .eveil-home-btn {
+        position: absolute;
+        top: 6px;
+        left: 8px;
+        width: 40px;
+        height: 40px;
+        z-index: 3;
+      }
+
       @media (prefers-reduced-motion: reduce) {
         .eveil-plant--pop,
+        .eveil-home__bouquet,
         .eveil-source-ring,
         .eveil-source-plus,
         .eveil-burst,
@@ -1406,7 +1532,7 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="/semailles-jeu/assets/index-Civldnz6.js"></script>
+    <script type="module" crossorigin src="/semailles-jeu/assets/index-LJp9L-Eq.js"></script>
   </head>
   <body>
     <div id="app"></div>
