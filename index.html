@@ -720,6 +720,28 @@
       }
       .eveil-legend__item strong {
         font-weight: bold;
+        text-decoration: underline dotted #8d7b68;
+        text-underline-offset: 3px;
+      }
+      /* « i » d'information : signale que la ligne se touche pour ouvrir la fiche. */
+      .eveil-legend__info {
+        flex-shrink: 0;
+        width: 17px;
+        height: 17px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #2f79ad;
+        color: #ffffff;
+        font-family: Georgia, serif;
+        font-style: italic;
+        font-weight: bold;
+        font-size: 0.7rem;
+        line-height: 1;
+      }
+      .eveil-legend__item:active {
+        opacity: 0.6;
       }
 
       /* Barre d'actions : 3 grands boutons avec le texte DANS le bouton. */
@@ -755,6 +777,14 @@
       .eveil-bar__btn:active {
         transform: translateY(2px);
         box-shadow: 0 1px 0 rgba(62, 47, 35, 0.2);
+      }
+      .eveil-bar__btn:disabled {
+        opacity: 0.4;
+        box-shadow: none;
+        cursor: default;
+      }
+      .eveil-bar__btn:disabled:active {
+        transform: none;
       }
       .eveil-bar__btn--main {
         border-color: #2e5e1f;
@@ -1376,7 +1406,7 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="/semailles-jeu/assets/index-DHvM7yub.js"></script>
+    <script type="module" crossorigin src="/semailles-jeu/assets/index-Civldnz6.js"></script>
   </head>
   <body>
     <div id="app"></div>
