@@ -559,18 +559,16 @@
 
       .eveil-prompt {
         margin: 0;
-        padding: 6px 8px 2px;
+        padding: 6px 8px 4px;
         text-align: center;
-        font-weight: bold;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+      .eveil-prompt strong {
+        display: inline-block;
         font-size: 0.95rem;
         color: var(--text);
         animation: eveil-breathe 1.6s ease-in-out infinite alternate;
-      }
-      .eveil-prompt--quiet {
-        font-weight: normal;
-        font-size: 0.8rem;
-        color: var(--text-muted);
-        animation: none;
       }
       @keyframes eveil-breathe {
         from {
@@ -589,12 +587,264 @@
         color: var(--text);
       }
 
+      /* Liens « qui a réveillé qui » (retour testeur : la liaison entre plantes n'était pas
+         visible). Le trait de la vague en cours se dessine ; les anciens restent en trace. */
+      .eveil-link {
+        stroke: #d4a017;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        opacity: 0.6;
+      }
+      .eveil-link-dot {
+        fill: #d4a017;
+        opacity: 0.6;
+      }
+      .eveil-link--fresh {
+        stroke: #ffd54a;
+        stroke-width: 5;
+        opacity: 1;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: eveil-link-draw 160ms ease-out forwards;
+        filter: drop-shadow(0 0 3px rgba(255, 213, 74, 0.9));
+      }
+      .eveil-link--fresh-dot {
+        fill: #ffd54a;
+        animation: eveil-dot-in 200ms ease-out 120ms both;
+      }
+      @keyframes eveil-link-draw {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes eveil-dot-in {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      /* Fin de partie : le plateau s'assombrit légèrement et n'est plus cliquable ; bandeau
+         immédiat (retour testeur : on croyait pouvoir encore jouer pendant la pause). */
+      .board-wrap--done .board {
+        filter: saturate(0.85) brightness(0.9);
+        pointer-events: none;
+      }
+      .eveil-over {
+        font: inherit;
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 14px 26px;
+        border: 3px solid #d4a017;
+        border-radius: 22px;
+        background: rgba(255, 253, 243, 0.96);
+        color: var(--text);
+        cursor: pointer;
+        box-shadow: 0 8px 24px rgba(21, 48, 13, 0.4);
+        animation: eveil-over-in 280ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+      }
+      .eveil-over__title {
+        font-size: 1.35rem;
+        font-weight: bold;
+        color: #2e7d32;
+        white-space: nowrap;
+      }
+      .eveil-over__score {
+        font-size: 1.1rem;
+        font-weight: bold;
+      }
+      .eveil-over__hint {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+      @keyframes eveil-over-in {
+        from {
+          transform: translate(-50%, -50%) scale(0.7);
+          opacity: 0;
+        }
+        to {
+          transform: translate(-50%, -50%) scale(1);
+          opacity: 1;
+        }
+      }
+
+      /* Légende toujours visible : ce que fait chaque plante du jardin (touche = fiche). */
+      .eveil-legend {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        padding: 2px 6px 8px;
+        flex-wrap: wrap;
+      }
+      .eveil-legend__chip {
+        font: inherit;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px 3px 4px;
+        border: 2px solid #d9c9a3;
+        border-radius: 14px;
+        background: #fbf6e9;
+        color: var(--text);
+        cursor: pointer;
+        box-shadow: 0 2px 0 rgba(62, 47, 35, 0.18);
+      }
+      .eveil-legend__chip img {
+        border-radius: 8px;
+      }
+      .eveil-legend__chip span {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        line-height: 1.1;
+        font-size: 0.72rem;
+      }
+      .eveil-legend__chip small {
+        font-size: 0.64rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+      }
+
+      /* Tutoriel et fiches « Nouvelle plante ». */
+      .eveil-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        background: rgba(21, 38, 14, 0.55);
+        animation: eveil-fade 200ms ease-out both;
+      }
+      .eveil-modal__card {
+        width: 100%;
+        max-width: 360px;
+        max-height: 92vh;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 18px 18px 20px;
+        border-radius: 24px;
+        background: #fffdf3;
+        border: 3px solid #d4a017;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        animation: eveil-over-in-card 300ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+        color: var(--text);
+      }
+      .eveil-modal__card h2 {
+        margin: 0;
+        font-family: Georgia, "Trebuchet MS", serif;
+        color: #2e7d32;
+        font-size: 1.5rem;
+      }
+      .eveil-modal__tag {
+        margin: 0;
+        padding: 3px 12px;
+        border-radius: 12px;
+        background: #d97a3d;
+        color: #ffffff;
+        font-weight: bold;
+        font-size: 0.8rem;
+      }
+      .eveil-modal__head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .eveil-modal__head img {
+        border-radius: 14px;
+      }
+      .eveil-modal__rule {
+        margin: 0;
+        text-align: center;
+        font-size: 0.95rem;
+        line-height: 1.35;
+      }
+      .eveil-modal__example {
+        width: 100%;
+        height: 140px;
+        display: flex;
+        justify-content: center;
+        border-radius: 16px;
+        background: linear-gradient(180deg, #7cb85a, #4e8234);
+        padding: 6px;
+      }
+      .eveil-modal__example .eveil-svg {
+        width: auto;
+      }
+      .eveil-steps {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-size: 0.92rem;
+        line-height: 1.3;
+      }
+      .eveil-steps li {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      .eveil-steps__icon {
+        flex-shrink: 0;
+        width: 34px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #f2e6c2;
+        font-size: 1.15rem;
+      }
+      .eveil-modal .end-btn {
+        margin-top: 4px;
+      }
+      @keyframes eveil-fade {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes eveil-over-in-card {
+        from {
+          transform: scale(0.85);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         .eveil-plant--pop,
         .eveil-burst,
         .eveil-combo,
-        .eveil-prompt {
+        .eveil-prompt strong,
+        .eveil-over,
+        .eveil-modal,
+        .eveil-modal__card,
+        .eveil-link--fresh-dot {
           animation: none;
+        }
+        .eveil-link--fresh {
+          animation: none;
+          stroke-dashoffset: 0;
         }
       }
 
@@ -943,7 +1193,7 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="/semailles-jeu/assets/index-BPq-GaWK.js"></script>
+    <script type="module" crossorigin src="/semailles-jeu/assets/index-Chnh4Kfx.js"></script>
   </head>
   <body>
     <div id="app"></div>
