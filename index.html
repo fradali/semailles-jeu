@@ -799,8 +799,7 @@
         font-size: 0.74rem;
       }
       .eveil-bar__btn:focus-visible,
-      .eveil-mute:focus-visible,
-      .eveil-garden:focus-visible {
+      .eveil-mute:focus-visible {
         outline: 3px solid #d97a3d;
         outline-offset: 2px;
       }
@@ -819,56 +818,6 @@
         background: #ffffff;
         color: var(--text-muted);
         cursor: pointer;
-      }
-
-      /* Grille des jardins (remplace la liste déroulante du système). */
-      .eveil-gardens {
-        width: 100%;
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 8px;
-      }
-      .eveil-garden {
-        font: inherit;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 2px;
-        min-height: 62px;
-        padding: 6px 2px;
-        border: 2px solid #d9c9a3;
-        border-radius: 14px;
-        background: #fbf6e9;
-        color: var(--text);
-        cursor: pointer;
-      }
-      .eveil-garden--daily {
-        grid-column: span 4;
-        flex-direction: row;
-        gap: 10px;
-        min-height: 48px;
-        border-color: #d97a3d;
-        background: #fff1e6;
-      }
-      .eveil-garden--current {
-        border-color: #2e7d32;
-        border-width: 3px;
-        background: #eef7e8;
-      }
-      .eveil-garden__num {
-        font-size: 1.15rem;
-        font-weight: bold;
-      }
-      .eveil-garden--daily .eveil-garden__num {
-        font-size: 1rem;
-      }
-      .eveil-garden__stars span {
-        color: #d9c9a3;
-        font-size: 0.85rem;
-      }
-      .eveil-garden__stars span.on {
-        color: #e6a817;
       }
 
       /* Tutoriel et fiches « Nouvelle plante ». */
@@ -1042,134 +991,691 @@
         font-weight: bold;
       }
 
-      /* ============== ACCUEIL (menu principal, mode Éveil) ============== */
-      .screen--home {
-        position: relative;
-        align-items: center;
-        justify-content: center;
-        overflow-y: auto;
-      }
-      .eveil-home {
-        width: 100%;
-        max-width: 360px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-        padding: 24px 22px calc(24px + env(safe-area-inset-bottom, 0px));
-      }
-      .eveil-home__title {
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        font-family: Georgia, "Trebuchet MS", serif;
-        font-size: 2.8rem;
-        line-height: 1;
-        color: #2e7d32;
-        text-shadow: 0 2px 0 #fffdf3, 0 4px 12px rgba(21, 48, 13, 0.35);
-      }
-      .eveil-home__title em {
-        font-size: 1.6rem;
-        color: #d97a3d;
-      }
-      .eveil-home__tagline {
-        margin: 0;
-        padding: 4px 12px;
-        border-radius: 12px;
-        background: rgba(255, 253, 243, 0.85);
-        font-size: 0.9rem;
-        color: var(--text);
-        text-align: center;
-      }
-      .eveil-home__bouquet {
-        width: 190px;
-        height: 170px;
-        animation: eveil-float 3.2s ease-in-out infinite alternate;
-        filter: drop-shadow(0 8px 14px rgba(21, 48, 13, 0.35));
-      }
-      @keyframes eveil-float {
-        from {
-          transform: translateY(0);
-        }
-        to {
-          transform: translateY(-8px);
-        }
-      }
-      .eveil-home__stars {
-        margin: 0;
-        padding: 4px 14px;
-        border-radius: 14px;
-        background: #ffffff;
-        border: 2px solid #d4a017;
+      /* ============== BOUTONS « BONBON » (gbtn) ==============
+         Épais, en relief, ils s'écrasent sous le doigt (retour tactile : son + vibration dans
+         eveilApp.ts). Inspiration : boutons des jeux mobiles « casual » (demande d'Ali). */
+      .gbtn {
+        font: inherit;
         font-weight: bold;
-        color: var(--text);
-      }
-      .eveil-home__stars .on {
-        color: #e6a817;
-      }
-      .eveil-home__menu {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-        margin-top: 6px;
-      }
-      .eveil-home__menu .end-btn {
-        width: 100%;
-        margin: 0;
-      }
-      /* Boutons secondaires bien pleins (par défaut transparents : ils paraissaient désactivés). */
-      .screen--home .end-btn--secondary,
-      .eveil-modal .end-btn--secondary {
-        background: #fbf6e9;
-        color: var(--text);
-        border-color: #8d7b68;
-      }
-      .eveil-home__daily {
-        display: flex;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
-      }
-      .eveil-home__link {
-        font: inherit;
-        align-self: center;
-        padding: 8px 14px;
+        padding: 12px 20px;
         border: none;
-        border-radius: 12px;
-        background: rgba(255, 253, 243, 0.85);
-        color: #2f79ad;
-        font-weight: bold;
-        text-decoration: underline;
+        border-radius: 20px;
+        color: #ffffff;
         cursor: pointer;
+        text-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+        transition: transform 70ms ease-out, box-shadow 70ms ease-out, filter 120ms;
+        -webkit-tap-highlight-color: transparent;
       }
-      .eveil-home__link--end {
-        margin-top: 4px;
+      .gbtn--green {
+        background: linear-gradient(180deg, #86d460 0%, #4e9a34 55%, #3d8227 100%);
+        box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 0 rgba(0, 0, 0, 0.12), 0 6px 0 #2b5f1b, 0 10px 16px rgba(21, 48, 13, 0.35);
       }
-      .eveil-home__mute {
-        position: absolute;
-        top: calc(12px + env(safe-area-inset-top, 0px));
-        right: 12px;
-        z-index: 2;
+      .gbtn--orange {
+        background: linear-gradient(180deg, #ffc073 0%, #f08a36 55%, #de6f20 100%);
+        box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 0 rgba(0, 0, 0, 0.12), 0 6px 0 #a64f12, 0 10px 16px rgba(80, 40, 10, 0.35);
       }
-      /* Bouton maison en haut à gauche de l'écran de jeu. */
-      .screen--eveil .hud-top {
+      .gbtn--cream {
+        color: #4a3826;
+        text-shadow: none;
+        background: linear-gradient(180deg, #fffdf6 0%, #f6ead0 100%);
+        box-shadow: inset 0 3px 0 #ffffff, 0 6px 0 #c4a874, 0 10px 16px rgba(62, 47, 35, 0.28);
+      }
+      .gbtn:active {
+        transform: translateY(5px) scale(0.98);
+        filter: brightness(1.05);
+      }
+      .gbtn--green:active {
+        box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), 0 1px 0 #2b5f1b, 0 3px 6px rgba(21, 48, 13, 0.3);
+      }
+      .gbtn--orange:active {
+        box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), 0 1px 0 #a64f12, 0 3px 6px rgba(80, 40, 10, 0.3);
+      }
+      .gbtn--cream:active {
+        box-shadow: inset 0 3px 0 #ffffff, 0 1px 0 #c4a874, 0 3px 6px rgba(62, 47, 35, 0.25);
+      }
+      .gbtn--big {
+        min-height: 60px;
+        font-size: 1.3rem;
+        border-radius: 22px;
+        padding: 14px 28px;
+      }
+      .gbtn--round {
+        width: 58px;
+        height: 58px;
+        padding: 0;
+        border-radius: 50%;
+      }
+      .gbtn--small {
+        width: 46px;
+        height: 46px;
+      }
+      .gbtn:focus-visible {
+        outline: 3px solid #d97a3d;
+        outline-offset: 3px;
+      }
+
+      /* La barre du jeu prend le même relief « bonbon ». */
+      .eveil-bar__btn {
+        border: none;
+        background: linear-gradient(180deg, #fffdf6 0%, #f6ead0 100%);
+        box-shadow: inset 0 3px 0 #ffffff, 0 5px 0 #c4a874, 0 8px 12px rgba(62, 47, 35, 0.25);
+        transition: transform 70ms ease-out, box-shadow 70ms ease-out;
+      }
+      .eveil-bar__btn:active {
+        transform: translateY(4px);
+        box-shadow: inset 0 3px 0 #ffffff, 0 1px 0 #c4a874, 0 3px 6px rgba(62, 47, 35, 0.2);
+      }
+      .eveil-bar__btn--main {
+        color: #ffffff;
+        text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+        background: linear-gradient(180deg, #86d460 0%, #4e9a34 55%, #3d8227 100%);
+        box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), 0 5px 0 #2b5f1b, 0 8px 12px rgba(21, 48, 13, 0.3);
+      }
+      .eveil-bar__btn--main:active {
+        box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), 0 1px 0 #2b5f1b, 0 3px 6px rgba(21, 48, 13, 0.3);
+      }
+      .eveil-bar__btn--confirm {
+        background: #fdecea;
+        box-shadow: inset 0 3px 0 #ffffff, 0 5px 0 #d08b80, 0 8px 12px rgba(62, 47, 35, 0.25);
+      }
+      .eveil-bar__btn:disabled {
+        box-shadow: inset 0 3px 0 #ffffff, 0 3px 0 #d9c9a3;
+      }
+
+      /* Écran de fin : boutons « bonbon » pleine largeur. */
+      .end-gbtn {
+        width: min(320px, 86%);
+        margin: 4px auto 0;
+      }
+
+      /* ============== CARTE DES JARDINS ============== */
+      .screen--map {
         position: relative;
       }
-      .eveil-home-btn {
+      .map-hud {
         position: absolute;
-        top: 6px;
-        left: 8px;
-        width: 40px;
-        height: 40px;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 18px;
+        background: linear-gradient(180deg, rgba(21, 48, 13, 0.45), rgba(21, 48, 13, 0));
+      }
+      .map-logo {
+        font-family: Georgia, "Trebuchet MS", serif;
+        font-weight: bold;
+        font-size: 1.2rem;
+        color: #2e7d32;
+        padding: 6px 12px;
+        border-radius: 16px;
+        background: #fffdf3;
+        box-shadow: 0 4px 0 #c4a874, 0 6px 12px rgba(0, 0, 0, 0.2);
+      }
+      .map-logo em {
+        color: #d97a3d;
+      }
+      .map-chip {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 14px 6px 10px;
+        border-radius: 16px;
+        background: linear-gradient(180deg, #ffc073, #e0742a);
+        color: #ffffff;
+        font-weight: bold;
+        font-size: 1.05rem;
+        text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), 0 4px 0 #a64f12;
+      }
+      .map-chip i,
+      .map-stars i,
+      .level-card__stars i {
+        font-style: normal;
+      }
+      .map-chip i.on {
+        color: #fff6a8;
+        font-size: 1.2rem;
+      }
+      .map-scroll {
+        position: absolute;
+        inset: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .map-scroll::-webkit-scrollbar {
+        display: none;
+      }
+      .map-content {
+        position: relative;
+        width: 390px;
+        max-width: 100%;
+        /* Marges : le haut de la carte (Grand Arbre) ne passe plus sous la barre du haut, ni le
+           Jardin 1 sous les boutons du bas. */
+        margin: 76px auto 60px;
+      }
+      .map-deco {
+        position: absolute;
+        left: 0;
+        top: 0;
+        pointer-events: none;
+      }
+      .map-river-shine {
+        stroke-dasharray: 30 14;
+        animation: map-river 2.4s linear infinite;
+      }
+      @keyframes map-river {
+        to {
+          stroke-dashoffset: -88;
+        }
+      }
+      .map-sign {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        padding: 5px 12px;
+        border-radius: 10px;
+        background: linear-gradient(180deg, #b98552, #8f6236);
+        border: 2px solid #6e4a2c;
+        color: #fff3dc;
+        font-size: 0.72rem;
+        line-height: 1.25;
+        text-align: center;
+        white-space: nowrap;
+        box-shadow: 0 4px 0 #5a3c22, 0 6px 10px rgba(0, 0, 0, 0.25);
+        pointer-events: none;
+      }
+      .map-sign b {
+        font-size: 0.9rem;
+      }
+
+      /* Jardins (nœuds du chemin) */
+      .map-node {
+        font: inherit;
+        position: absolute;
+        width: 76px;
+        height: 84px;
+        transform: translate(-50%, -50%);
+        padding: 0;
+        border: none;
+        background: none;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform 80ms ease-out;
+      }
+      .map-node:active {
+        transform: translate(-50%, -46%) scale(0.95);
+      }
+      .map-node__hex {
+        position: absolute;
+        inset: 0;
+        clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+        filter: drop-shadow(0 5px 0 rgba(0, 0, 0, 0.25));
+        display: block;
+      }
+      .map-node__inner {
+        position: absolute;
+        inset: 5px;
+        clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .map-node--done .map-node__hex {
+        background: #d4a017;
+      }
+      .map-node--done .map-node__inner {
+        background: linear-gradient(135deg, #fff3c9, #f2d98a);
+      }
+      .map-node--next .map-node__hex {
+        background: #fffdf3;
+      }
+      .map-node--next .map-node__inner {
+        background: linear-gradient(180deg, #86d460, #3d8227);
+      }
+      .map-node--next::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 104px;
+        height: 104px;
+        margin: -52px 0 0 -52px;
+        border-radius: 50%;
+        border: 4px solid rgba(255, 243, 201, 0.95);
+        box-shadow: 0 0 22px rgba(255, 213, 74, 0.9);
+        animation: map-pulse 1.6s ease-in-out infinite;
+        pointer-events: none;
+      }
+      @keyframes map-pulse {
+        0%,
+        100% {
+          transform: scale(0.92);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(1.06);
+          opacity: 0.6;
+        }
+      }
+      .map-node--locked .map-node__hex {
+        background: #5f6d58;
+      }
+      .map-node--locked .map-node__inner {
+        background: linear-gradient(180deg, #9aab92, #7b8c73);
+      }
+      .map-node__num {
+        font-size: 1.9rem;
+        font-weight: bold;
+        color: #ffffff;
+        text-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+      }
+      .map-node__badge {
+        position: absolute;
+        top: -4px;
+        left: -6px;
+        min-width: 24px;
+        height: 24px;
+        padding: 0 6px;
+        border-radius: 12px;
+        background: #2e7d32;
+        border: 2px solid #ffffff;
+        color: #ffffff;
+        font-size: 0.75rem;
+        font-weight: bold;
+        line-height: 20px;
+      }
+      .map-node--locked .map-node__badge {
+        background: #5f6d58;
+      }
+      .map-stars {
+        position: absolute;
+        left: 50%;
+        bottom: -14px;
+        transform: translateX(-50%);
+        padding: 0 6px;
+        border-radius: 10px;
+        background: #ffffff;
+        border: 2px solid #d4a017;
+        font-size: 0.85rem;
+        line-height: 1.3;
+        white-space: nowrap;
+        color: #d9c9a3;
+      }
+      .map-stars i.on {
+        color: #e6a817;
+      }
+      .map-stars--light {
+        position: static;
+        transform: none;
+        border: none;
+        background: none;
+        padding: 0;
+        color: rgba(255, 255, 255, 0.55);
+      }
+      .map-stars--light i.on {
+        color: #fff6a8;
+      }
+      .map-node__new {
+        position: absolute;
+        top: -26px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 2px 8px 2px 4px;
+        border-radius: 12px;
+        background: #d97a3d;
+        color: #ffffff;
+        font-size: 0.68rem;
+        font-weight: bold;
+        white-space: nowrap;
+        box-shadow: 0 3px 0 #a64f12;
+        animation: map-new 1.2s ease-in-out infinite alternate;
+      }
+      .map-node__new img,
+      .map-node__new svg {
+        border-radius: 5px;
+        background: #ffffff;
+      }
+      @keyframes map-new {
+        from {
+          transform: translateX(-50%) translateY(0);
+        }
+        to {
+          transform: translateX(-50%) translateY(-4px);
+        }
+      }
+      .map-node--shake {
+        animation: map-shake 380ms ease-in-out;
+      }
+      @keyframes map-shake {
+        0%,
+        100% {
+          transform: translate(-50%, -50%);
+        }
+        20% {
+          transform: translate(-58%, -50%) rotate(-5deg);
+        }
+        40% {
+          transform: translate(-42%, -50%) rotate(5deg);
+        }
+        60% {
+          transform: translate(-56%, -50%) rotate(-3deg);
+        }
+        80% {
+          transform: translate(-46%, -50%) rotate(3deg);
+        }
+      }
+      .map-node--unlocking .map-node__hex {
+        animation: map-unlock 700ms cubic-bezier(0.2, 1.7, 0.4, 1) both;
+      }
+      @keyframes map-unlock {
+        0% {
+          transform: scale(0.6) rotate(-10deg);
+          filter: brightness(2);
+        }
+        100% {
+          transform: scale(1) rotate(0);
+          filter: drop-shadow(0 5px 0 rgba(0, 0, 0, 0.25));
+        }
+      }
+      .map-node__burst {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 150px;
+        height: 150px;
+        margin: -75px 0 0 -75px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 246, 168, 0.95) 0%, rgba(255, 213, 74, 0.5) 35%, rgba(255, 213, 74, 0) 70%);
+        animation: map-burst 900ms ease-out both;
+        pointer-events: none;
+      }
+      @keyframes map-burst {
+        from {
+          transform: scale(0.2);
+          opacity: 1;
+        }
+        to {
+          transform: scale(1.4);
+          opacity: 0;
+        }
+      }
+
+      /* Perle, la mascotte : respire, saute de jardin en jardin. */
+      .map-perle {
+        position: absolute;
+        width: 58px;
+        height: 72px;
+        margin: -96px 0 0 -29px;
+        pointer-events: none;
         z-index: 3;
+      }
+      .map-perle__body {
+        display: block;
+        transform-origin: 50% 100%;
+        animation: perle-idle 1.4s ease-in-out infinite;
+      }
+      @keyframes perle-idle {
+        0%,
+        100% {
+          transform: translateY(0) scale(1, 1);
+        }
+        50% {
+          transform: translateY(-5px) scale(0.97, 1.03);
+        }
+      }
+      .map-perle__shadow {
+        position: absolute;
+        left: 50%;
+        bottom: -6px;
+        width: 34px;
+        height: 9px;
+        margin-left: -17px;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.25);
+      }
+      .map-perle--hop {
+        animation: perle-hop 300ms ease-in-out both;
+      }
+      @keyframes perle-hop {
+        0% {
+          transform: translate(var(--dx), var(--dy));
+        }
+        50% {
+          transform: translate(calc(var(--dx) / 2), calc(var(--dy) / 2 - 46px));
+        }
+        100% {
+          transform: translate(0, 0);
+        }
+      }
+      .map-bubble {
+        position: absolute;
+        bottom: 84px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 8px 12px;
+        border-radius: 14px;
+        background: #ffffff;
+        border: 2.5px solid #2f79ad;
+        color: #1f3a52;
+        font-size: 0.82rem;
+        font-weight: bold;
+        width: max-content;
+        max-width: 230px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+        animation: map-bubble 300ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+      }
+      .map-bubble--left {
+        left: -14px;
+        transform: none;
+        animation-name: map-bubble-side;
+      }
+      .map-bubble--left::after {
+        left: 42px;
+      }
+      .map-bubble--right {
+        left: auto;
+        right: -14px;
+        transform: none;
+        animation-name: map-bubble-side;
+      }
+      .map-bubble--right::after {
+        left: auto;
+        right: 34px;
+      }
+      @keyframes map-bubble-side {
+        from {
+          transform: scale(0.6);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      .map-bubble::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: -10px;
+        margin-left: -8px;
+        border-left: 8px solid transparent;
+        border-right: 8px solid transparent;
+        border-top: 10px solid #2f79ad;
+      }
+      @keyframes map-bubble {
+        from {
+          transform: translateX(-50%) scale(0.6);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(-50%) scale(1);
+          opacity: 1;
+        }
+      }
+
+      /* Bas de la carte : aide et Jardin du jour. */
+      .map-bottom {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 5;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 26px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+        background: linear-gradient(0deg, rgba(21, 48, 13, 0.45), rgba(21, 48, 13, 0));
+        pointer-events: none;
+      }
+      .map-bottom > * {
+        pointer-events: auto;
+      }
+      .map-q {
+        font-size: 1.7rem;
+        line-height: 1;
+      }
+      .map-daily {
+        position: relative;
+        padding: 10px 18px 10px 12px;
+        gap: 10px;
+        text-align: left;
+      }
+      .map-daily b {
+        display: block;
+        font-size: 1rem;
+      }
+      .map-daily__sun {
+        font-size: 1.8rem;
+        animation: map-sun 6s linear infinite;
+      }
+      @keyframes map-sun {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .map-daily__dot {
+        position: absolute;
+        top: -8px;
+        right: -6px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #e53935;
+        border: 2px solid #ffffff;
+        color: #ffffff;
+        font-size: 0.85rem;
+        line-height: 20px;
+        text-align: center;
+        animation: map-new 0.8s ease-in-out infinite alternate;
+      }
+
+      /* Fiche de jardin (s'ouvre quand Perle arrive). */
+      .level-card {
+        position: relative;
+        width: 100%;
+        max-width: 330px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 40px 20px 22px;
+        border-radius: 28px;
+        background: linear-gradient(180deg, #fffaf0, #f6e7c6);
+        border: 4px solid #e0742a;
+        box-shadow: 0 8px 0 #a64f12, 0 16px 34px rgba(0, 0, 0, 0.4);
+        animation: eveil-over-in-card 320ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+        color: var(--text);
+      }
+      .level-card__ribbon {
+        position: absolute;
+        top: -26px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 10px 28px;
+        border-radius: 16px;
+        background: linear-gradient(180deg, #ffc073, #e0742a);
+        color: #ffffff;
+        font-family: Georgia, "Trebuchet MS", serif;
+        font-size: 1.55rem;
+        font-weight: bold;
+        white-space: nowrap;
+        text-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+        box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 6px 0 #a64f12;
+      }
+      .level-card__close {
+        position: absolute;
+        top: -18px;
+        right: -12px;
+        font-size: 1.1rem;
+      }
+      .level-card__world {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+      }
+      .level-card__stars {
+        font-size: 2.6rem;
+        letter-spacing: 4px;
+        color: #e3d3ad;
+        text-shadow: 0 3px 0 rgba(0, 0, 0, 0.12);
+      }
+      .level-card__stars i.on {
+        color: #f2b416;
+        display: inline-block;
+        animation: star-in 300ms ease-out both;
+      }
+      .level-card__record {
+        margin: 0;
+        font-size: 0.95rem;
+      }
+      .level-card__new {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px 6px 8px;
+        border-radius: 14px;
+        background: #fff1e6;
+        border: 2px solid #d97a3d;
+        font-size: 0.9rem;
+      }
+      .level-card__new img,
+      .level-card__new svg {
+        border-radius: 8px;
+      }
+      .level-card .gbtn--big {
+        width: 100%;
+        margin-top: 6px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .map-river-shine,
+        .map-node--next::before,
+        .map-node__new,
+        .map-perle__body,
+        .map-perle--hop,
+        .map-daily__sun,
+        .map-daily__dot,
+        .map-node__burst {
+          animation: none;
+        }
       }
 
       @media (prefers-reduced-motion: reduce) {
         .eveil-plant--pop,
-        .eveil-home__bouquet,
         .eveil-source-ring,
         .eveil-source-plus,
         .eveil-burst,
@@ -1532,7 +2038,7 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="/semailles-jeu/assets/index-LJp9L-Eq.js"></script>
+    <script type="module" crossorigin src="/semailles-jeu/assets/index--Zj_3xQ9.js"></script>
   </head>
   <body>
     <div id="app"></div>
