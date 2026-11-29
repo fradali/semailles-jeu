@@ -35,7 +35,10 @@
         background: var(--board-bg);
         color: var(--text);
         height: 100dvh;
+        /* 100vh en secours pour les vieux navigateurs, puis 100dvh (zone VISIBLE) là où il est
+           connu : sur Android, 100vh inclut la barre d'adresse et faisait déborder la page. */
         min-height: 100vh;
+        min-height: 100dvh;
         display: flex;
         justify-content: center;
         overflow: hidden;
@@ -46,6 +49,7 @@
         max-width: 480px;
         height: 100dvh;
         min-height: 100vh;
+        min-height: 100dvh;
       }
 
       .screen {
@@ -65,6 +69,10 @@
       .screen--game {
         height: 100dvh;
         max-height: 100dvh;
+        /* Annule le `min-height: 100vh` de .screen : sinon, sur Android avec la barre d'adresse
+           affichée (100vh > 100dvh), le minimum l'emportait et le menu du bas sortait de l'écran
+           (capture testeur du 2026-11-29, tests/mobileViewport.test.ts). */
+        min-height: 0;
         background-image: url("/semailles-jeu/bg/clairiere.png");
         background-size: cover;
         background-position: center center;
@@ -676,41 +684,161 @@
         }
       }
 
-      /* Légende toujours visible : ce que fait chaque plante du jardin (touche = fiche). */
+      /* Légende PLATE (retour testeurs : les anciennes cartes en relief ressemblaient à un choix
+         de plante à faire avant de jouer). Simple ligne d'information ; toucher = fiche. */
       .eveil-legend {
         display: flex;
         justify-content: center;
-        gap: 6px;
-        padding: 2px 6px 8px;
+        align-items: center;
+        gap: 2px 10px;
+        padding: 0 10px 6px;
         flex-wrap: wrap;
       }
-      .eveil-legend__chip {
+      .eveil-legend__title {
+        width: 100%;
+        text-align: center;
+        font-size: 0.68rem;
+        color: var(--text-muted);
+      }
+      .eveil-legend__item {
         font: inherit;
         display: flex;
         align-items: center;
-        gap: 5px;
-        padding: 3px 9px 3px 4px;
+        gap: 4px;
+        padding: 2px 0;
+        border: none;
+        background: none;
+        color: var(--text);
+        cursor: pointer;
+        font-size: 0.72rem;
+      }
+      .eveil-legend__item img,
+      .eveil-legend__item svg {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+      }
+      .eveil-legend__item strong {
+        font-weight: bold;
+      }
+
+      /* Barre d'actions : 3 grands boutons avec le texte DANS le bouton. */
+      .eveil-bottom {
+        padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+      }
+      .eveil-bar {
+        display: flex;
+        gap: 8px;
+        padding: 8px 10px 4px;
+        background: rgba(237, 224, 190, 0.9);
+        border-top: 1.5px solid #d9c9a3;
+      }
+      .eveil-bar__btn {
+        font: inherit;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 50px;
+        padding: 6px 8px;
+        border: 2px solid #8d7b68;
+        border-radius: 16px;
+        background: #ffffff;
+        color: var(--text);
+        font-size: 0.82rem;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 3px 0 rgba(62, 47, 35, 0.2);
+        transition: transform 100ms ease-out, background-color 150ms ease-out;
+      }
+      .eveil-bar__btn:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 rgba(62, 47, 35, 0.2);
+      }
+      .eveil-bar__btn--main {
+        border-color: #2e5e1f;
+        background: linear-gradient(180deg, #67b046 0%, #3f7f2a 100%);
+        color: #ffffff;
+        box-shadow: 0 3px 0 #2e5e1f;
+      }
+      .eveil-bar__btn--confirm {
+        border-color: var(--error);
+        background: #fdecea;
+        color: var(--error);
+        font-size: 0.74rem;
+      }
+      .eveil-bar__btn:focus-visible,
+      .eveil-mute:focus-visible,
+      .eveil-garden:focus-visible {
+        outline: 3px solid #d97a3d;
+        outline-offset: 2px;
+      }
+
+      /* Son : petit bouton rond en haut, à côté des gouttes. */
+      .eveil-mute {
+        font: inherit;
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 2px solid #8d7b68;
+        border-radius: 50%;
+        background: #ffffff;
+        color: var(--text-muted);
+        cursor: pointer;
+      }
+
+      /* Grille des jardins (remplace la liste déroulante du système). */
+      .eveil-gardens {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+      .eveil-garden {
+        font: inherit;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-height: 62px;
+        padding: 6px 2px;
         border: 2px solid #d9c9a3;
         border-radius: 14px;
         background: #fbf6e9;
         color: var(--text);
         cursor: pointer;
-        box-shadow: 0 2px 0 rgba(62, 47, 35, 0.18);
       }
-      .eveil-legend__chip img {
-        border-radius: 8px;
+      .eveil-garden--daily {
+        grid-column: span 4;
+        flex-direction: row;
+        gap: 10px;
+        min-height: 48px;
+        border-color: #d97a3d;
+        background: #fff1e6;
       }
-      .eveil-legend__chip span {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        line-height: 1.1;
-        font-size: 0.72rem;
+      .eveil-garden--current {
+        border-color: #2e7d32;
+        border-width: 3px;
+        background: #eef7e8;
       }
-      .eveil-legend__chip small {
-        font-size: 0.64rem;
-        color: var(--text-muted);
-        white-space: nowrap;
+      .eveil-garden__num {
+        font-size: 1.15rem;
+        font-weight: bold;
+      }
+      .eveil-garden--daily .eveil-garden__num {
+        font-size: 1rem;
+      }
+      .eveil-garden__stars span {
+        color: #d9c9a3;
+        font-size: 0.85rem;
+      }
+      .eveil-garden__stars span.on {
+        color: #e6a817;
       }
 
       /* Tutoriel et fiches « Nouvelle plante ». */
@@ -1248,7 +1376,7 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="/semailles-jeu/assets/index-DTc6Mu0Q.js"></script>
+    <script type="module" crossorigin src="/semailles-jeu/assets/index-DHvM7yub.js"></script>
   </head>
   <body>
     <div id="app"></div>
