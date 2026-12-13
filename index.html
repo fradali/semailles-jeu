@@ -1304,7 +1304,9 @@
       }
       .map-node__new {
         position: absolute;
-        top: -26px;
+        /* Sous le jardin (au-dessus, Perle le cachait quand elle s'y tenait). */
+        bottom: -26px;
+        z-index: 4;
         left: 50%;
         transform: translateX(-50%);
         display: inline-flex;
@@ -2494,8 +2496,94 @@
           animation: none;
         }
       }
+
+      /* ============== CŒURS (vies, 2026-12-13) ============== */
+      .map-hud {
+        gap: 6px;
+      }
+      .map-logo {
+        font-size: clamp(0.92rem, 4.3vw, 1.2rem);
+        white-space: nowrap;
+        flex-shrink: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      /* Les pastilles et le bouton son ne se tassent jamais (le son était écrasé à 32 px). */
+      .map-hud .map-chip,
+      .map-hud .hearts-chip,
+      .map-hud .gbtn {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+      @media (max-width: 400px) {
+        .map-logo em {
+          display: none;
+        }
+      }
+      .hearts-chip {
+        display: inline-grid;
+        grid-template-columns: auto auto;
+        align-items: center;
+        column-gap: 3px;
+        padding: 3px 10px 3px 8px;
+        border-radius: 16px;
+        background: linear-gradient(180deg, #ff8fa8, #e0476a);
+        color: #ffffff;
+        font-weight: bold;
+        text-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), 0 4px 0 #a8284a;
+        line-height: 1.05;
+      }
+      .hearts-chip i {
+        font-style: normal;
+        font-size: 1rem;
+        grid-row: span 2;
+      }
+      .hearts-chip b {
+        font-size: 1.05rem;
+      }
+      .hearts-chip__timer {
+        grid-column: 2;
+        font-size: 0.62rem;
+        font-weight: bold;
+        opacity: 0.95;
+      }
+      .hearts-chip--empty {
+        background: linear-gradient(180deg, #b9a7ad, #8b7a80);
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 4px 0 #5f5055;
+      }
+      .level-card__hearts {
+        margin: 0;
+        padding: 5px 12px;
+        border-radius: 12px;
+        background: #fff0f3;
+        border: 2px solid #e0476a;
+        color: #7a1f35;
+        font-size: 0.85rem;
+        text-align: center;
+      }
+      .level-card__hearts--free {
+        background: #eef8e6;
+        border-color: #3d8227;
+        color: #24521a;
+      }
+      .level-card__hearts--empty small {
+        display: block;
+        margin-top: 3px;
+        font-size: 0.75rem;
+      }
+      .level-card .gbtn:disabled {
+        filter: saturate(0.2);
+        opacity: 0.7;
+        cursor: default;
+      }
+      .end-heart {
+        color: #b8284a;
+        font-weight: bold;
+      }
     </style>
-    <script type="module" crossorigin src="/semailles-jeu/assets/index-CgOxcIdY.js"></script>
+    <script type="module" crossorigin src="/semailles-jeu/assets/index-Bw361ZRk.js"></script>
   </head>
   <body>
     <div id="app"></div>
