@@ -530,6 +530,24 @@
         }
       }
 
+      /* Explosion de Pouf (monde 4) : grande onde dorée qui couvre ses 2 cases de portée. */
+      .eveil-boom {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: eveil-boom 650ms ease-out both;
+        pointer-events: none;
+      }
+      @keyframes eveil-boom {
+        from {
+          transform: scale(0.15);
+          opacity: 1;
+        }
+        to {
+          transform: scale(1);
+          opacity: 0;
+        }
+      }
+
       /* Compteur de chaîne, au-dessus du plateau : il « saute » à chaque vague. */
       .eveil-combo {
         position: absolute;
@@ -1843,6 +1861,7 @@
         .eveil-source-ring,
         .eveil-source-plus,
         .eveil-burst,
+        .eveil-boom,
         .eveil-combo,
         .eveil-over,
         .eveil-modal,
@@ -2795,6 +2814,28 @@
           font-size: 0.92rem;
         }
       }
+      /* Monde 4 (Le Sous-bois) : lucioles qui clignotent doucement (opacité seule : pas de saccade). */
+      .map-firefly {
+        animation: map-firefly 2.8s ease-in-out infinite alternate;
+      }
+      @keyframes map-firefly {
+        from {
+          opacity: 0.15;
+        }
+        to {
+          opacity: 0.95;
+        }
+      }
+      /* 13 jardins : « 20 / 42 » élargit la pastille d'étoiles ; en 360 px le titre était coupé. */
+      @media (max-width: 380px) {
+        .map-hud .map-chip {
+          padding: 5px 9px 5px 7px;
+          font-size: 0.95rem;
+        }
+        .map-hud .map-logo {
+          padding: 6px 9px;
+        }
+      }
       .level-card #card-shop {
         display: inline-flex;
         align-items: center;
@@ -2802,7 +2843,7 @@
         min-height: 46px;
       }
     </style>
-    <script type="module" crossorigin src="/semailles-jeu/assets/index-O9gWNVHS.js"></script>
+    <script type="module" crossorigin src="/semailles-jeu/assets/index-BeLPswDc.js"></script>
   </head>
   <body>
     <div id="app"></div>
