@@ -493,8 +493,7 @@
         transform-origin: center;
       }
       .eveil-plant--dormant {
-        filter: saturate(0.35) brightness(0.95);
-        opacity: 0.85;
+        opacity: 0.9;
       }
       /* Éclosion : rebond franc (scale 0 -> 1.25 -> 1). */
       .eveil-plant--pop {
@@ -601,7 +600,14 @@
         stroke-dasharray: 1;
         stroke-dashoffset: 1;
         animation: eveil-link-draw 160ms ease-out forwards;
-        filter: drop-shadow(0 0 3px rgba(255, 213, 74, 0.9));
+      }
+      .eveil-link-glow {
+        stroke: rgba(255, 213, 74, 0.45);
+        stroke-width: 12;
+        stroke-linecap: round;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: eveil-link-draw 160ms ease-out forwards;
       }
       .eveil-link--fresh-dot {
         fill: #ffd54a;
@@ -1146,6 +1152,9 @@
         left: 0;
         top: 0;
         pointer-events: none;
+        /* Le décor (ombre, rivière) déborde au-delà des 390 px de la carte, jusqu'aux bords de
+           l'écran ; .map-scroll coupe le surplus (overflow-x: hidden). */
+        overflow: visible;
       }
       .map-river-shine {
         stroke-dasharray: 30 14;
@@ -1653,7 +1662,6 @@
         flex-shrink: 0;
         display: block;
         transform-origin: 50% 100%;
-        filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.2));
         animation: perle-idle 1.4s ease-in-out infinite;
       }
       .perle-talk__perle.perle-jump {
@@ -2413,63 +2421,77 @@
           opacity: 0;
         }
       }
+      /* Papillons : traversée à vitesse constante (linear : plus d'arrêt à chaque point de
+         passage), puis pause hors de l'écran avant de revenir. */
       .backdrop__butterfly {
         position: absolute;
         left: 0;
-        top: 0;
-        filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.18));
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
       }
       .backdrop__butterfly--1 {
-        animation: backdrop-fly-1 26s ease-in-out infinite;
+        top: 26vh;
+        animation-name: backdrop-cross-right;
+        animation-duration: 24s;
       }
       .backdrop__butterfly--2 {
-        animation: backdrop-fly-2 31s ease-in-out 9s infinite both;
+        top: 58vh;
+        animation-name: backdrop-cross-left;
+        animation-duration: 30s;
+        animation-delay: -12s;
       }
-      @keyframes backdrop-fly-1 {
+      .backdrop__butterfly--2 svg {
+        transform: scaleX(-1);
+      }
+      @keyframes backdrop-cross-right {
         0% {
-          transform: translate(-40px, 32vh) rotate(6deg);
+          transform: translateX(-60px);
         }
-        20% {
-          transform: translate(28vw, 20vh) rotate(-8deg);
-        }
-        35% {
-          transform: translate(52vw, 30vh) rotate(10deg);
-        }
-        50% {
-          transform: translate(110vw, 16vh) rotate(-4deg);
+        55% {
+          transform: translateX(calc(100vw + 60px));
         }
         100% {
-          transform: translate(110vw, 16vh);
+          transform: translateX(calc(100vw + 60px));
         }
       }
-      @keyframes backdrop-fly-2 {
+      @keyframes backdrop-cross-left {
         0% {
-          transform: translate(110vw, 62vh) scaleX(-1);
+          transform: translateX(calc(100vw + 60px));
         }
-        18% {
-          transform: translate(68vw, 50vh) scaleX(-1) rotate(-10deg);
-        }
-        34% {
-          transform: translate(34vw, 64vh) scaleX(-1) rotate(8deg);
-        }
-        50% {
-          transform: translate(-50px, 46vh) scaleX(-1);
+        55% {
+          transform: translateX(-60px);
         }
         100% {
-          transform: translate(-50px, 46vh) scaleX(-1);
+          transform: translateX(-60px);
         }
       }
+      /* Ondulation et balancement du vol. */
+      .backdrop__bob {
+        animation: backdrop-bob 1.7s ease-in-out infinite alternate;
+      }
+      @keyframes backdrop-bob {
+        0% {
+          transform: translateY(0) rotate(-8deg);
+        }
+        50% {
+          transform: translateY(-22px) rotate(4deg);
+        }
+        100% {
+          transform: translateY(6px) rotate(10deg);
+        }
+      }
+      /* Ailes : elles se replient vers le corps (centre du dessin), en alternance. */
       .backdrop__wing {
         transform-box: view-box;
         transform-origin: 50% 50%;
-        animation: backdrop-flap 0.22s ease-in-out infinite alternate;
+        animation: backdrop-flap 0.32s ease-in-out infinite alternate;
       }
       @keyframes backdrop-flap {
         from {
           transform: scaleX(1);
         }
         to {
-          transform: scaleX(0.3);
+          transform: scaleX(0.25);
         }
       }
       .backdrop__bed {
@@ -2492,6 +2514,7 @@
         .backdrop__rays,
         .backdrop__pollen,
         .backdrop__butterfly,
+        .backdrop__bob,
         .backdrop__wing {
           animation: none;
         }
@@ -2516,7 +2539,8 @@
         flex-shrink: 0;
         white-space: nowrap;
       }
-      @media (max-width: 400px) {
+      /* Jusqu'à 430 px : sinon « Semailles Éveil » était coupé en 412 px avec le compte à rebours. */
+      @media (max-width: 430px) {
         .map-logo em {
           display: none;
         }
@@ -2583,7 +2607,7 @@
         font-weight: bold;
       }
     </style>
-    <script type="module" crossorigin src="/semailles-jeu/assets/index-Bw361ZRk.js"></script>
+    <script type="module" crossorigin src="/semailles-jeu/assets/index-BJZZ4jFu.js"></script>
   </head>
   <body>
     <div id="app"></div>
