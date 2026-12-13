@@ -2836,6 +2836,37 @@
           padding: 6px 9px;
         }
       }
+      /* EN-TÊTE DE LA CARTE AÉRÉ (demande d'Ali du 2026-12-13) : le logo peint seul sur la 1re
+         ligne, les pastilles centrées dessous, le son dans le coin. */
+      .map-hud {
+        flex-wrap: wrap;
+        justify-content: center;
+        row-gap: 2px;
+        column-gap: 12px;
+        padding: calc(4px + env(safe-area-inset-top, 0px)) 64px 22px;
+        /* Bandeau clair qui s'efface vers le bas : la carte passe dessous sans gêner la lecture. */
+        background: linear-gradient(180deg, rgba(241, 248, 226, 0.97) 0%, rgba(241, 248, 226, 0.92) 72%, rgba(241, 248, 226, 0) 100%);
+        padding-bottom: 26px;
+      }
+      .map-logo-img {
+        flex-basis: 100%;
+        height: clamp(54px, 16vw, 68px);
+        width: auto;
+        max-width: 100%;
+        object-fit: contain;
+        pointer-events: none;
+      }
+      .map-hud .map-chip {
+        margin-left: 0;
+      }
+      .map-hud #eveil-mute {
+        position: absolute;
+        top: calc(10px + env(safe-area-inset-top, 0px));
+        right: 12px;
+      }
+      .map-content {
+        margin-top: 128px;
+      }
       .level-card #card-shop {
         display: inline-flex;
         align-items: center;
@@ -2843,7 +2874,7 @@
         min-height: 46px;
       }
     </style>
-    <script type="module" crossorigin src="/semailles-jeu/assets/index-DY1XO-4s.js"></script>
+    <script type="module" crossorigin src="/semailles-jeu/assets/index-CtjSEfYp.js"></script>
   </head>
   <body>
     <div id="app"></div>
