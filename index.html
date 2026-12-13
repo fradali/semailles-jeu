@@ -2873,6 +2873,19 @@
       .map-content {
         margin-top: 128px;
       }
+      /* Animations d'une vague : elles reprennent là où elles en sont à chaque rendu (--wave-t est
+         le temps déjà écoulé, en négatif, posé sur le plateau). Avant, un rendu en plus (onde de
+         Pouf, Perle) les faisait recommencer : plantes qui apparaissaient 2 ou 3 fois. */
+      .eveil-plant--pop,
+      .eveil-burst,
+      .eveil-link--fresh,
+      .eveil-link-glow,
+      .eveil-source-plus {
+        animation-delay: var(--wave-t, 0ms);
+      }
+      .eveil-link--fresh-dot {
+        animation-delay: calc(var(--wave-t, 0ms) + 120ms);
+      }
       .level-card #card-shop {
         display: inline-flex;
         align-items: center;
@@ -2880,7 +2893,7 @@
         min-height: 46px;
       }
     </style>
-    <script type="module" crossorigin src="/semailles-jeu/assets/index-BRx26EOk.js"></script>
+    <script type="module" crossorigin src="/semailles-jeu/assets/index-Bh24kI20.js"></script>
   </head>
   <body>
     <div id="app"></div>
