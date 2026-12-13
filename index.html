@@ -2606,8 +2606,203 @@
         color: #b8284a;
         font-weight: bold;
       }
+      /* ÉTAPE 3 DE L'ÉCONOMIE (2026-12-13) : pétales, cadeau du jour, boutique. */
+      .map-shop {
+        position: relative;
+      }
+      .map-shop__count {
+        position: absolute;
+        bottom: -8px;
+        left: 50%;
+        transform: translateX(-50%);
+        min-width: 30px;
+        padding: 1px 7px;
+        border-radius: 12px;
+        background: #e0476a;
+        border: 2px solid #ffffff;
+        color: #ffffff;
+        font-size: 0.8rem;
+        font-weight: bold;
+        line-height: 1.3;
+        text-align: center;
+      }
+      .end-petals {
+        margin: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        align-self: center;
+        padding: 4px 14px;
+        border-radius: 16px;
+        background: #fff0f3;
+        border: 2px solid #e0476a;
+        color: #7a1f35;
+        font-weight: bold;
+        animation: petals-pop 0.5s 0.5s ease-out both;
+      }
+      @keyframes petals-pop {
+        from {
+          transform: scale(0.4);
+          opacity: 0;
+        }
+        70% {
+          transform: scale(1.12);
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      .login-days {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        width: 100%;
+      }
+      .login-day {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-height: 74px;
+        padding: 4px 2px;
+        border-radius: 12px;
+        background: #fffaf0;
+        border: 2px solid #e4d3b0;
+        color: #5c4632;
+      }
+      .login-day--big {
+        grid-column: span 2;
+        background: #fff4d6;
+        border-color: #e9a21c;
+      }
+      .login-day__n {
+        font-size: 0.68rem;
+        font-weight: bold;
+      }
+      .login-day__what {
+        font-size: 0.8rem;
+      }
+      .login-day__emoji {
+        font-size: 1.3rem;
+        line-height: 26px;
+      }
+      .login-day__perle svg {
+        display: block;
+      }
+      .login-day--done > :not(.login-day__check) {
+        opacity: 0.5;
+      }
+      .login-day__check {
+        position: absolute;
+        bottom: -6px;
+        right: -6px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #4e9a34;
+        border: 2px solid #ffffff;
+        color: #ffffff;
+        font-size: 0.8rem;
+        font-weight: bold;
+        line-height: 18px;
+        text-align: center;
+      }
+      .login-day--today {
+        background: #eef8e6;
+        border: 3px solid #4e9a34;
+        animation: login-today 1s ease-in-out infinite alternate;
+      }
+      @keyframes login-today {
+        to {
+          transform: scale(1.06);
+        }
+      }
+      .login-card__what,
+      .shop-card__purse,
+      .shop-card__note,
+      .shop-card__how {
+        margin: 0;
+        text-align: center;
+        color: #5c4632;
+      }
+      .shop-card__purse {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        font-size: 1.05rem;
+      }
+      .shop-card__note {
+        color: #3d8227;
+        font-weight: bold;
+      }
+      .shop-card__how {
+        font-size: 0.8rem;
+      }
+      .shop-items {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .shop-item {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 2px 10px;
+        padding: 8px 10px;
+        border-radius: 14px;
+        background: #fffaf0;
+        border: 2px solid #e4d3b0;
+        color: #5c4632;
+        font-weight: bold;
+      }
+      .shop-item__buy {
+        min-height: 46px;
+        padding: 6px 14px;
+        gap: 4px;
+      }
+      .shop-item__buy:disabled {
+        filter: saturate(0.2);
+        opacity: 0.6;
+        cursor: default;
+      }
+      .shop-item__why {
+        grid-column: 1 / -1;
+        font-size: 0.72rem;
+        font-weight: normal;
+        color: #8a6d52;
+      }
+      /* 3 boutons en bas de la carte : « Jardin du jour » ne doit pas passer sur 2 lignes (360 px). */
+      .map-daily b {
+        white-space: nowrap;
+      }
+      @media (max-width: 380px) {
+        .map-daily {
+          padding: 10px 12px 10px 8px;
+          gap: 6px;
+        }
+        .map-daily b {
+          font-size: 0.92rem;
+        }
+      }
+      .level-card #card-shop {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 46px;
+      }
     </style>
-    <script type="module" crossorigin src="/semailles-jeu/assets/index-BJZZ4jFu.js"></script>
+    <script type="module" crossorigin src="/semailles-jeu/assets/index-O9gWNVHS.js"></script>
   </head>
   <body>
     <div id="app"></div>
