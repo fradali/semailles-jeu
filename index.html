@@ -2328,8 +2328,174 @@
         border: 2px solid #d4a017;
         font-size: 0.95rem;
       }
+
+      /* ============== FOND « JARDIN VIVANT » (2026-12-13) ============== */
+      /* Jeu, pas page web : pas de sélection de texte ni de curseur au toucher. */
+      body.eveil-mode {
+        background: #6fbf4f;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+        caret-color: transparent;
+      }
+      body.eveil-mode #app {
+        position: relative;
+        z-index: 1;
+      }
+      /* Les écrans laissent voir le fond vivant (au lieu de l'ancienne image d'herbe). */
+      body.eveil-mode .screen--game,
+      body.eveil-mode .screen--victory,
+      body.eveil-mode .screen--end {
+        background: transparent;
+        background-image: none;
+      }
+      body.eveil-mode .screen--victory::before {
+        opacity: 0.6;
+      }
+      .backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        pointer-events: none;
+        background:
+          radial-gradient(ellipse 130% 55% at 50% -8%, rgba(255, 247, 204, 0.98) 0%, rgba(255, 247, 204, 0) 62%),
+          radial-gradient(ellipse 80% 40% at 15% 70%, rgba(170, 225, 120, 0.55) 0%, rgba(170, 225, 120, 0) 70%),
+          radial-gradient(ellipse 80% 40% at 90% 55%, rgba(150, 215, 105, 0.5) 0%, rgba(150, 215, 105, 0) 70%),
+          linear-gradient(180deg, #d6f0a6 0%, #a5db78 30%, #79c457 62%, #5aa83f 100%);
+      }
+      .backdrop__rays {
+        position: absolute;
+        left: 50%;
+        top: -70vh;
+        width: 150vh;
+        height: 150vh;
+        margin-left: -75vh;
+        background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.18) 0deg 7deg, rgba(255, 255, 255, 0) 7deg 22deg);
+        -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 58%);
+        mask-image: radial-gradient(circle, #000 0%, transparent 58%);
+        animation: backdrop-rays 80s linear infinite;
+      }
+      @keyframes backdrop-rays {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .backdrop__pollen {
+        position: absolute;
+        bottom: -12px;
+        border-radius: 50%;
+        background: rgba(255, 252, 214, 0.95);
+        box-shadow: 0 0 8px rgba(255, 238, 140, 0.95);
+        animation-name: backdrop-pollen;
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
+      }
+      @keyframes backdrop-pollen {
+        0% {
+          transform: translate(0, 0);
+          opacity: 0;
+        }
+        12% {
+          opacity: 1;
+        }
+        50% {
+          transform: translate(22px, -55vh);
+        }
+        88% {
+          opacity: 0.9;
+        }
+        100% {
+          transform: translate(-14px, -112vh);
+          opacity: 0;
+        }
+      }
+      .backdrop__butterfly {
+        position: absolute;
+        left: 0;
+        top: 0;
+        filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.18));
+      }
+      .backdrop__butterfly--1 {
+        animation: backdrop-fly-1 26s ease-in-out infinite;
+      }
+      .backdrop__butterfly--2 {
+        animation: backdrop-fly-2 31s ease-in-out 9s infinite both;
+      }
+      @keyframes backdrop-fly-1 {
+        0% {
+          transform: translate(-40px, 32vh) rotate(6deg);
+        }
+        20% {
+          transform: translate(28vw, 20vh) rotate(-8deg);
+        }
+        35% {
+          transform: translate(52vw, 30vh) rotate(10deg);
+        }
+        50% {
+          transform: translate(110vw, 16vh) rotate(-4deg);
+        }
+        100% {
+          transform: translate(110vw, 16vh);
+        }
+      }
+      @keyframes backdrop-fly-2 {
+        0% {
+          transform: translate(110vw, 62vh) scaleX(-1);
+        }
+        18% {
+          transform: translate(68vw, 50vh) scaleX(-1) rotate(-10deg);
+        }
+        34% {
+          transform: translate(34vw, 64vh) scaleX(-1) rotate(8deg);
+        }
+        50% {
+          transform: translate(-50px, 46vh) scaleX(-1);
+        }
+        100% {
+          transform: translate(-50px, 46vh) scaleX(-1);
+        }
+      }
+      .backdrop__wing {
+        transform-box: view-box;
+        transform-origin: 50% 50%;
+        animation: backdrop-flap 0.22s ease-in-out infinite alternate;
+      }
+      @keyframes backdrop-flap {
+        from {
+          transform: scaleX(1);
+        }
+        to {
+          transform: scaleX(0.3);
+        }
+      }
+      .backdrop__bed {
+        position: absolute;
+        bottom: -6px;
+        width: 46vw;
+        max-width: 230px;
+      }
+      .backdrop__bed--left {
+        left: -12px;
+      }
+      .backdrop__bed--right {
+        right: -12px;
+      }
+      /* Étoiles du résultat : les vides restent bien visibles (retour d'Ali). */
+      .end-star {
+        filter: drop-shadow(0 3px 2px rgba(62, 47, 35, 0.35));
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .backdrop__rays,
+        .backdrop__pollen,
+        .backdrop__butterfly,
+        .backdrop__wing {
+          animation: none;
+        }
+      }
     </style>
-    <script type="module" crossorigin src="/semailles-jeu/assets/index-DSrPS2Mw.js"></script>
+    <script type="module" crossorigin src="/semailles-jeu/assets/index-CgOxcIdY.js"></script>
   </head>
   <body>
     <div id="app"></div>
