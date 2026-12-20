@@ -492,8 +492,57 @@
       .eveil-cell[role="button"] {
         cursor: pointer;
       }
+      /* Plateau de jeu : le doigt posé sert à l'aperçu (il ne fait pas défiler la page). */
+      .board .eveil-svg {
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+      }
+      /* Aperçu (doigt posé) : la graine visée en bleu (la goutte), celles qu'elle réveillerait en doré. */
+      .eveil-cell--preview > polygon {
+        fill: #fff3c9;
+        stroke: #f2a81c;
+        stroke-width: 3.5;
+      }
+      .eveil-cell--aim > polygon {
+        fill: #dceffb;
+        stroke: #2f79ad;
+        stroke-width: 4;
+      }
+      .eveil-cell--preview .eveil-plant--dormant,
+      .eveil-cell--aim .eveil-plant--dormant {
+        transform: scale(1.3);
+        transition: transform 120ms ease-out;
+      }
+      .eveil-preview {
+        position: absolute;
+        top: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        max-width: calc(100% - 16px);
+        padding: 5px 14px;
+        border-radius: 18px;
+        background: #ffffff;
+        border: 2.5px solid #4fa3d9;
+        color: #2f5d1f;
+        font-size: 0.95rem;
+        white-space: nowrap;
+        pointer-events: none;
+        box-shadow: 0 4px 12px rgba(62, 47, 35, 0.25);
+      }
+      .eveil-preview[hidden] {
+        display: none;
+      }
+      .eveil-preview strong {
+        color: #d97a3d;
+        font-size: 1.2rem;
+      }
 
-      /* Graine endormie : grisée, légèrement transparente, respire très lentement. */
+      /* Graine endormie : petite et grise (sprite « -dort »). */
       .eveil-plant {
         transform-box: fill-box;
         transform-origin: center;
@@ -2893,7 +2942,7 @@
         min-height: 46px;
       }
     </style>
-    <script type="module" crossorigin src="/semailles-jeu/assets/index-Bh24kI20.js"></script>
+    <script type="module" crossorigin src="/semailles-jeu/assets/index-TmCJvfdE.js"></script>
   </head>
   <body>
     <div id="app"></div>
